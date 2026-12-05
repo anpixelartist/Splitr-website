@@ -11,7 +11,7 @@ developers.html   quick start, data model, permissions, self-hosting, MCP dev, c
 support.html      help topics and contact (email, GitHub issues, private security reports)
 privacy.html      privacy policy
 404.html
-assets/css/site.css, assets/js/site.js, assets/logo.svg
+assets/css/site.css, assets/js/site.js, assets/logo.svg (the logo, also the favicon), assets/favicon-32.png, assets/apple-touch-icon.png
 ```
 
 ## Configure
