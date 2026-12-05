@@ -12,8 +12,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    /* Brief page loader: only with JS on, once per visit, never more than 1.2s */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try { if (sessionStorage.getItem('splitr_loaded')) return; sessionStorage.setItem('splitr_loaded', '1'); } catch (e) {}
+      d.classList.add('loading');
+      setTimeout(function () { d.classList.remove('loading'); }, 1200);
+    })();
+  </script>
 </head>
 <body>
+<div class="page-loader" role="status" aria-label="Loading Splitr">
+  <div class="split-loader" aria-hidden="true">
+    <span class="split-loader__glow"></span>
+    <span class="split-loader__coin" data-coin>
+      <span class="split-loader__slice split-loader__slice--tl"></span>
+      <span class="split-loader__slice split-loader__slice--tr"></span>
+      <span class="split-loader__slice split-loader__slice--bl"></span>
+      <span class="split-loader__slice split-loader__slice--br"></span>
+    </span>
+    <span class="split-loader__done"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+  </div>
+  <p class="split-shimmer page-loader__label">Loading</p>
+</div>
+
 
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
@@ -79,8 +103,9 @@ npm run dev</code></pre>
       <ul>
         <li><b>Frontend:</b> React 19, TypeScript, Vite, Tailwind CSS, React Router</li>
         <li><b>Backend:</b> Firebase Authentication (Google + anonymous) and Cloud Firestore with offline persistence. No custom server for the app itself.</li>
+        <li><b>On-device OCR:</b> Tesseract.js, with its files hosted by the app itself (no CDN), reads shared UPI receipts on the phone.</li>
         <li><b>AI connector:</b> Cloudflare Worker with OAuth 2.1 and the MCP TypeScript SDK (see <a href="#mcp">MCP server</a>)</li>
-        <li><b>App shell:</b> installable PWA via <code>vite-plugin-pwa</code></li>
+        <li><b>App shell:</b> installable PWA via <code>vite-plugin-pwa</code>, with its own service worker that also receives shared receipts (Web Share Target)</li>
         <li><b>Quality:</b> Vitest unit tests, Firestore rules tests on the emulator, oxlint, GitHub Actions CI</li>
       </ul>
 
@@ -92,7 +117,13 @@ npm run dev</code></pre>
   lib/claims.ts             resolving name-only participants claimed by real users
   lib/payments.ts           payment status: pending / confirmed / rejected / cancelled
   lib/money.ts              currencies and locale-aware formatting
-  pages/, components/       UI
+  lib/splits.ts             split methods: equal, exact, percent, shares, itemised
+  lib/activity.ts           unread badges, home-list order and search
+  lib/groupUse.ts           how often each group is opened (on-device sort order)
+  lib/receipts/             shared UPI receipts: per-app parsers and on-device OCR
+  lib/upi.ts                upi://pay links for Pay &amp; split
+  sw.ts                     our own service worker (offline + share target)
+  pages/, components/       UI (home, group, share page, loading screen)
 firestore.rules             who can read/write what (the real security boundary)
 rules-tests/                tests for the rules
 firebase.json               hosting + rules + emulator config
@@ -114,18 +145,23 @@ mcp/                        AI connector: Cloudflare Worker (MCP server + OAuth)
       </div>
 
       <h2 id="data-model">Data model</h2>
-      <p>Four Firestore collections. The group code doubles as the invite.</p>
-      <pre><code>users/{uid}                     { name, contacts[] }
+      <p>Firestore documents and sub-collections. The group code doubles as the invite.</p>
+      <pre><code>users/{uid}                     { name, contacts[], upiId?, photo?, pinned groups, seen activity }
 groups/{code}                   { name, members[], admins[], memberNames{}, participants[],
-                                  claims{}, currency, createdBy }
-groups/{code}/expenses/{id}     { description, amount, paidBy, splits[], createdBy, createdAt,
-                                  editedBy?, editedAt? }
+                                  claims{}, currency, createdBy, activity? }
+groups/{code}/expenses/{id}     { description, amount, paidBy, splits[], split?, source?, createdBy,
+                                  createdAt, editedBy?, editedAt? }
 groups/{code}/settlements/{id}  { from, to, amount, recordedBy, createdAt, status, recordedAt,
-                                  decidedBy?, decidedAt? }</code></pre>
+                                  decidedBy?, decidedAt? }
+groups/{code}/payIds/{uid}      { upiId }       members only: for Pay &amp; split</code></pre>
       <ul>
         <li><b>Participants and claims.</b> People without the app are name-only <code>participants</code>. When they join, they can claim their participant. <code>claims</code> maps participant id → uid, and every balance is read through it, so no expense is ever rewritten.</li>
         <li><b>Splits.</b> <code>splits[]</code> holds <code>{ userId, amount }</code> per person. Equal splits are cent-exact using the currency's minor units (0 digits for JPY, KRW, VND).</li>
-        <li><b>Currency.</b> One ISO 4217 code per group. Older groups default to USD.</li>
+        <li><b>Split method.</b> <code>split</code> stores how an expense was split (<code>equal</code>, <code>exact</code>, <code>percent</code>, <code>shares</code> or <code>itemized</code>, with the inputs) next to the resulting <code>splits[]</code>, which stay the source of truth for balances. Editing reopens the expense the same way.</li>
+        <li><b>Activity.</b> <code>activity</code> on the group is only a counter, the latest time, who and the kind (expense or payment), so the home screen can show unread badges without reading every group. The profile keeps the count you last saw per group. No descriptions or amounts go in it.</li>
+        <li><b>Receipts.</b> <code>source</code> on an expense added from a shared UPI receipt holds the app and a SHA-256 hash of the 12-digit reference, only to warn about duplicates. The receipt itself is read on the phone and never stored.</li>
+        <li><b>Profile photo.</b> <code>photo</code> is a small WebP or JPEG data URL (at most 30,000 characters), checked by the rules and readable only by its owner.</li>
+        <li><b>Currency.</b> One ISO 4217 code per group, from 24 supported currencies. Older groups default to USD.</li>
       </ul>
 
       <h2 id="permissions">Permissions</h2>
@@ -134,6 +170,7 @@ groups/{code}/settlements/{id}  { from, to, amount, recordedBy, createdAt, statu
         <li>Any signed-in user can look up a group by its <b>exact code</b> and join. Groups can't be listed except your own (<code>members array-contains uid</code>).</li>
         <li>Expenses and settlements are visible to <b>members only</b>.</li>
         <li>The person who added an expense, or an admin, can edit it. It keeps its date, and edits are stamped with who and when. Admins delete, with a 5-second Undo in the UI.</li>
+        <li>Your profile (name, contacts, photo, pins, seen counters) is readable and writable only by you. A UPI ID shared for Pay &amp; split lives in <code>payIds</code>, readable by group members only.</li>
         <li>Recorded payments are never removed by deleting an expense, because they're money that really changed hands.</li>
         <li>A payment counts once the receiver confirms it: immediately if the receiver recorded it or is name-only, otherwise automatically after 7 days of server time. The receiver can reject or undo, and the recorder can cancel while it's pending.</li>
       </ul>
@@ -151,7 +188,7 @@ npx firebase-tools@15 use --add
 npm run deploy</code></pre></li>
         <li>Add your <code>*.web.app</code> domain to the Google OAuth client's authorised origins and redirect URIs, so sign-in works on phones.</li>
       </ol>
-      <p>The full, step-by-step guide covers CI deploys on merge to <code>main</code>, custom domains and free-tier limits: <a data-link="deployment" href="https://github.com/anpixelartist/Splitr/blob/main/DEPLOYMENT.md">DEPLOYMENT.md</a>.</p>
+      <p>Sharing UPI receipts to your copy is off until you set the repository variable <code>VITE_UPI_SHARE</code> to <code>1</code> and redeploy (it is on in the main deployment). The full, step-by-step guide covers CI deploys on merge to <code>main</code>, custom domains and free-tier limits: <a data-link="deployment" href="https://github.com/anpixelartist/Splitr/blob/main/DEPLOYMENT.md">DEPLOYMENT.md</a>.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Free limit (Spark)</th><th>Typical use, ~20 people</th></tr></thead>
@@ -266,6 +303,7 @@ npm run typecheck</code></pre>
         <h4>Help</h4>
         <ul>
           <li><a href="support.html">Support</a></li>
+          <li><a href="mailto:splitr.support1@gmail.com">Email support</a></li>
           <li><a data-link="bug" href="https://github.com/anpixelartist/Splitr/issues/new">Report a bug</a></li>
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="support.html#security">Security</a></li>

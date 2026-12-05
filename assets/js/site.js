@@ -68,6 +68,81 @@ document.querySelectorAll('[data-when-not-live]').forEach((el) => { el.hidden = 
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ── Page loader: the app's coin, briefly ─────────────────────────────────────
+// The markup and the 1.2 s hard cap live in each page's <head> (so it works
+// even if this file is slow). Here: spin the coin like the app does (SpinEngine
+// ported from src/lib/spinMotion.ts, no-progress rhythm), then snap shut with a
+// check as soon as the page is ready, and fade. Reduced motion: whole and still.
+class SpinEngine {
+  constructor() { this.angle = 0; this.speed = 0; this.split = 0; this.target = 0; this.bursting = false; this.phaseEndsAt = 0; this.startedAt = undefined; }
+  between(lo, hi) { return lo + Math.random() * (hi - lo); }
+  step(dt, now, finishing) {
+    const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+    const approach = (from, to, rate, d) => from + (to - from) * (1 - Math.exp(-rate * d));
+    dt = clamp(dt, 0, 0.05);
+    if (this.startedAt === undefined) this.startedAt = now;
+    if (finishing) {
+      this.target = 0;
+    } else if (now >= this.phaseEndsAt) {
+      const patience = 1 + clamp((now - this.startedAt) / 10000, 0, 1);
+      this.bursting = !this.bursting;
+      this.phaseEndsAt = now + (this.bursting ? this.between(240, 520) : this.between(260, 820) * patience);
+      this.target = this.bursting ? this.between(260, 560) : this.between(10, 45);
+    }
+    const rate = finishing ? 9 : this.target > this.speed ? 6 : 2.4;
+    this.speed = approach(this.speed, this.target, rate, dt);
+    this.angle = (this.angle + this.speed * dt) % 360;
+    this.split = approach(this.split, finishing ? 0 : clamp((this.speed - 60) / 380, 0, 1), finishing ? 20 : 9, dt);
+    return { angle: this.angle, split: this.split, energy: clamp(this.speed / 560, 0, 1) };
+  }
+}
+
+{
+  const root = document.documentElement;
+  const loader = document.querySelector('.page-loader');
+  if (loader && root.classList.contains('loading')) {
+    const MIN_MS = 450;   // long enough to be seen, never a flicker
+    const FINISH_MS = 320; // snap shut and the check, then fade (220 ms in CSS)
+    const started = performance.now();
+    const spinner = loader.querySelector('.split-loader');
+    const coin = loader.querySelector('[data-coin]');
+    const glow = loader.querySelector('.split-loader__glow');
+    const slices = [...loader.querySelectorAll('.split-loader__slice')];
+    const dirs = [[-1, -1], [1, -1], [-1, 1], [1, 1]]; // tl, tr, bl, br
+    let finishing = false;
+    let raf = 0;
+
+    if (!reducedMotion) {
+      const engine = new SpinEngine();
+      let last = started;
+      raf = requestAnimationFrame(function frame(now) {
+        const f = engine.step((now - last) / 1000, now, finishing);
+        last = now;
+        coin.style.transform = `rotate(${f.angle.toFixed(2)}deg)`;
+        slices.forEach((el, i) => {
+          el.style.transform = `translate(${(dirs[i][0] * f.split * 9).toFixed(2)}px, ${(dirs[i][1] * f.split * 9).toFixed(2)}px)`;
+        });
+        glow.style.opacity = (0.35 + 0.65 * f.energy).toFixed(3);
+        glow.style.transform = `scale(${(0.8 + 0.35 * f.energy).toFixed(3)})`;
+        raf = requestAnimationFrame(frame);
+      });
+    }
+
+    const finish = () => {
+      if (finishing || !root.classList.contains('loading')) return;
+      finishing = true;
+      spinner.classList.add('split-loader--done');
+      setTimeout(() => {
+        root.classList.remove('loading');
+        setTimeout(() => cancelAnimationFrame(raf), 300);
+      }, FINISH_MS);
+    };
+    const ready = () => setTimeout(finish, Math.max(0, MIN_MS - (performance.now() - started)));
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+    else ready();
+  }
+}
+
 // ── Mobile nav: bottom sheet with backdrop ───────────────────────────────────
 const toggle = document.querySelector('.nav-toggle');
 const links = document.querySelector('.nav-links');
@@ -197,9 +272,10 @@ if (notif) {
   // Each event moves the numbers the way the app would
   const events = [
     { color: '#16a34a', icon: '✓', title: 'Priya paid you ₹500', sub: 'Goa Trip · confirmed', set: { balance: 1850, priya: 1100 } },
-    { color: '#2563eb', icon: '+', title: 'Rahul added “Fuel”', sub: '₹800 · split 4 ways', set: { balance: 1650, rahul: 550 } },
+    { color: '#2563eb', icon: '+', title: 'Rahul added “Fuel”', sub: '₹800 · split 4 ways', set: { balance: 1650, rahul: 550 }, row: true },
     { color: '#b45309', icon: 'A', title: 'Ananya joined Goa Trip', sub: 'Claimed their spot · balances carried over', set: {} },
   ];
+  const newRow = document.querySelector('[data-new-row]');
   const values = { ...start };
   const tween = (key, to) => {
     const f = fields[key];
@@ -222,6 +298,7 @@ if (notif) {
     notif.querySelector('.notif-sub').textContent = ev.sub;
     notif.classList.add('show');
     Object.entries(ev.set).forEach(([k, v]) => tween(k, v));
+    if (newRow && ev.row) newRow.classList.add('in');
   };
 
   if (reducedMotion) {
@@ -234,7 +311,7 @@ if (notif) {
     const tick = () => {
       notif.classList.remove('show');
       timer = setTimeout(() => {
-        if (i === events.length) { i = 0; Object.entries(start).forEach(([k, v]) => tween(k, v)); }
+        if (i === events.length) { i = 0; newRow?.classList.remove('in'); Object.entries(start).forEach(([k, v]) => tween(k, v)); }
         show(events[i++]);
         timer = setTimeout(tick, 3200);
       }, i === events.length ? 900 : 450);

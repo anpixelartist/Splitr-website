@@ -12,8 +12,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    /* Brief page loader: only with JS on, once per visit, never more than 1.2s */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try { if (sessionStorage.getItem('splitr_loaded')) return; sessionStorage.setItem('splitr_loaded', '1'); } catch (e) {}
+      d.classList.add('loading');
+      setTimeout(function () { d.classList.remove('loading'); }, 1200);
+    })();
+  </script>
 </head>
 <body>
+<div class="page-loader" role="status" aria-label="Loading Splitr">
+  <div class="split-loader" aria-hidden="true">
+    <span class="split-loader__glow"></span>
+    <span class="split-loader__coin" data-coin>
+      <span class="split-loader__slice split-loader__slice--tl"></span>
+      <span class="split-loader__slice split-loader__slice--tr"></span>
+      <span class="split-loader__slice split-loader__slice--bl"></span>
+      <span class="split-loader__slice split-loader__slice--br"></span>
+    </span>
+    <span class="split-loader__done"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+  </div>
+  <p class="split-shimmer page-loader__label">Loading</p>
+</div>
+
 
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
@@ -37,7 +61,7 @@
     <span class="eyebrow">Privacy</span>
     <h1 style="font-size:clamp(2rem,5vw,3.2rem)">Privacy Policy</h1>
     <p class="lead">The short version: we store only what's needed to split expenses, show it only to the people in your group, and never sell it, track you or show ads.</p>
-    <p class="muted" style="margin-top:12px">Last updated: 28 October 2026</p>
+    <p class="muted" style="margin-top:12px">Last updated: 5 December 2026</p>
   </div>
 
   <div class="container docs">
@@ -47,6 +71,7 @@
         <li><a href="#what">What we store</a></li>
         <li><a href="#who">Who can see it</a></li>
         <li><a href="#services">Services we use</a></li>
+        <li><a href="#receipts">Shared receipts</a></li>
         <li><a href="#device">On your device</a></li>
         <li><a href="#connector">AI Connector</a></li>
         <li><a href="#dont">What we don't do</a></li>
@@ -59,16 +84,20 @@
       <h2 id="what">What we store</h2>
       <ul>
         <li><b>Account:</b> if you sign in with Google, the sign-in identifier and basic profile Google shares with Firebase Authentication (name, email address, profile photo URL). Guest accounts get an anonymous identifier only.</li>
-        <li><b>Profile:</b> the display name you choose, and your contacts list (names of people you've added to groups) so you can add them again quickly.</li>
-        <li><b>Groups:</b> group name, currency, members and their display names, name-only participants you add, admins, and the invite code.</li>
-        <li><b>Expenses and payments:</b> descriptions, amounts, who paid, how it was split, who recorded or edited it, and when.</li>
+        <li><b>Profile:</b> the display name you choose, and your contacts list (names of people you've added to groups) so you can add them again quickly. Optionally your <b>UPI ID</b>, if you add one so people can pay you.</li>
+        <li><b>Profile photo:</b> if you choose your own, a small square copy (about 96 pixels, a few kilobytes), made on your phone and stored in your profile. If you don't, Splitr shows your Google profile picture at a small size, loaded from Google, and doesn't store a copy.</li>
+        <li><b>Your preferences:</b> which groups you pinned, and how many expenses and payments you've seen in each group (this drives the "new" badges on the home screen), stored in your profile.</li>
+        <li><b>Groups:</b> group name, currency, members and their display names, name-only participants you add, admins, and the invite code. Each group also keeps a small activity marker: a count of expenses and payments, when the latest one was added, who added it, and whether it was an expense or a payment. It never holds descriptions or amounts.</li>
+        <li><b>Expenses and payments:</b> descriptions, amounts, who paid, how it was split (the method and the figures you entered, such as percentages or bill items), who recorded or edited it, and when.</li>
+        <li><b>Shared UPI receipts:</b> if you add an expense from a shared receipt, the expense records only that it came from a UPI app (which one) and a one-way hash of the receipt's 12-digit reference, used to warn you if the same receipt is shared twice into a group. We don't keep the receipt image, its text, the reference itself, or any bank or UPI details from it.</li>
       </ul>
-      <p>We don't collect your location, phone contacts, payment or bank details.</p>
+      <p>We don't collect your location, phone contacts, or payment or bank details.</p>
 
       <h2 id="who">Who can see it</h2>
       <ul>
         <li>A group's details, expenses and payments are visible only to that group's <b>members</b>.</li>
-        <li>Your profile and contacts are visible only to <b>you</b>.</li>
+        <li>Your profile (including your photo, pins and unread counters) and contacts are visible only to <b>you</b>.</li>
+        <li>If you add a UPI ID, it is also shared with the <b>members of your groups</b>, so they can pay you. It is not shown to anyone else.</li>
         <li>Anyone who knows a group's invite code can join it and then see that group. Share codes only with people in the group.</li>
       </ul>
       <p>These rules are enforced on the server by <a data-link="rules" href="https://github.com/anpixelartist/Splitr/blob/main/firestore.rules">Firestore security rules</a>, which are public in our source code.</p>
@@ -76,8 +105,11 @@
       <h2 id="services">Services we use</h2>
       <p>Splitr runs on <b>Google Firebase</b> (Hosting, Authentication and Cloud Firestore), which processes and stores the data above on our behalf. Google's terms and the <a href="https://firebase.google.com/support/privacy" rel="noopener">Firebase privacy information</a> apply to that processing. This website is served by <b>Cloudflare</b>, which handles the page requests, and it loads fonts from Google Fonts. If you use the AI Connector, it runs on <b>Cloudflare Workers</b>, which handles those requests and keeps the connector's sign-in records (see below).</p>
 
+      <h2 id="receipts">Shared receipts and on-device reading</h2>
+      <p>When you share a UPI payment screenshot to Splitr, it is read <b>on your phone</b> with on-device text recognition (OCR). The image and its text are <b>not uploaded</b> and are not sent to us or to any other service. The image is kept only in your phone's temporary browser storage, and Splitr deletes it as soon as it has been read. The text-recognition files are served by Splitr itself, not by a third-party network, and are cached on your phone so later reads work offline. Splitr only reads a receipt that you share or start from inside Splitr, and nothing is saved until you review and confirm it.</p>
+
       <h2 id="device">On your device</h2>
-      <p>The app keeps a copy of your groups and settings in your browser's local storage so it works offline and opens instantly. It also remembers your theme choice. It doesn't use advertising or tracking cookies. Clearing your browser's site data removes the local copy. Data already synced stays in your account.</p>
+      <p>The app keeps a copy of your groups and settings in your browser's local storage so it works offline and opens instantly. It also remembers which groups you open most, only to sort your home screen, and this stays on your device. This website remembers, for the length of a visit, that its brief loading screen has been shown. It doesn't use advertising or tracking cookies. Clearing your browser's site data removes the local copy. Data already synced stays in your account.</p>
 
       <h2 id="connector">AI Connector</h2>
       <p>If you connect the <a href="connector.html">Splitr AI Connector</a> to an assistant such as Claude or ChatGPT:</p>
@@ -98,13 +130,13 @@
 
       <h2 id="your-rights">Your choices</h2>
       <ul>
-        <li><b>Correct:</b> change your display name in Profile. Edit expenses you added.</li>
-        <li><b>Delete:</b> admins can delete expenses and groups in the app. To delete your account and profile, <a data-link="question" href="https://github.com/anpixelartist/Splitr/issues/new">contact us</a> and we'll remove them. Expenses you added to shared groups stay with the group, because other members rely on them for their balances.</li>
+        <li><b>Correct:</b> change your display name, photo and UPI ID in Profile (you can remove the photo or the UPI ID too). Edit expenses you added.</li>
+        <li><b>Delete:</b> admins can delete expenses and groups in the app. To delete your account and profile, <a href="mailto:splitr.support1@gmail.com">email us</a> and we'll remove them. Expenses you added to shared groups stay with the group, because other members rely on them for their balances.</li>
         <li><b>Access:</b> ask us for a copy of the data linked to your account.</li>
       </ul>
 
       <h2 id="changes">Changes &amp; contact</h2>
-      <p>If this policy changes, we'll update the date above. For significant changes we'll show a notice in the app. Questions? <a data-link="question" href="https://github.com/anpixelartist/Splitr/issues/new">Get in touch</a>.</p>
+      <p>If this policy changes, we'll update the date above. For significant changes we'll show a notice in the app. Privacy questions or requests? Email <a href="mailto:splitr.support1@gmail.com">splitr.support1@gmail.com</a>. You can also <a data-link="question" href="https://github.com/anpixelartist/Splitr/issues/new">ask on GitHub</a>, but please don't post personal details in a public issue. Found a security problem? Report it privately instead (see <a href="support.html#security">Security</a>), not by email.</p>
     </article>
   </div>
 </main>
@@ -138,6 +170,7 @@
         <h4>Help</h4>
         <ul>
           <li><a href="support.html">Support</a></li>
+          <li><a href="mailto:splitr.support1@gmail.com">Email support</a></li>
           <li><a data-link="bug" href="https://github.com/anpixelartist/Splitr/issues/new">Report a bug</a></li>
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="support.html#security">Security</a></li>

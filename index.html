@@ -4,19 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Splitr: split group expenses fairly</title>
-  <meta name="description" content="Splitr splits group expenses fairly, to the cent, in your own currency. Works on phones and laptops, syncs live, keeps working offline. Free and open source.">
+  <meta name="description" content="Splitr splits group expenses fairly, to the cent, in your own currency. Search and pin groups, share a UPI receipt to add an expense, settle up. Works offline. Free and open source.">
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Splitr: split group expenses fairly">
-  <meta property="og:description" content="Trips, flats, dinners. Add what you spent, see who owes whom, settle up. Free, no ads, works offline.">
+  <meta property="og:description" content="Trips, flats, dinners. Add what you spent, share a UPI receipt to log it, see who owes whom, settle up. Free, no ads, works offline.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    /* Brief page loader: only with JS on, once per visit, never more than 1.2s */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try { if (sessionStorage.getItem('splitr_loaded')) return; sessionStorage.setItem('splitr_loaded', '1'); } catch (e) {}
+      d.classList.add('loading');
+      setTimeout(function () { d.classList.remove('loading'); }, 1200);
+    })();
+  </script>
 </head>
 <body>
+<div class="page-loader" role="status" aria-label="Loading Splitr">
+  <div class="split-loader" aria-hidden="true">
+    <span class="split-loader__glow"></span>
+    <span class="split-loader__coin" data-coin>
+      <span class="split-loader__slice split-loader__slice--tl"></span>
+      <span class="split-loader__slice split-loader__slice--tr"></span>
+      <span class="split-loader__slice split-loader__slice--bl"></span>
+      <span class="split-loader__slice split-loader__slice--br"></span>
+    </span>
+    <span class="split-loader__done"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+  </div>
+  <p class="split-shimmer page-loader__label">Loading</p>
+</div>
+
 
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
@@ -62,25 +86,28 @@
       </div>
 
       <div class="hero-visual">
-      <div class="phone" role="img" aria-label="Splitr showing the Goa Trip group: you are owed ₹2,350, recent expenses, and a two-step settlement plan">
+      <span class="coin-deco" aria-hidden="true"><span class="split-loader__slice split-loader__slice--tl"></span><span class="split-loader__slice split-loader__slice--tr"></span><span class="split-loader__slice split-loader__slice--bl"></span><span class="split-loader__slice split-loader__slice--br"></span></span>
+      <div class="phone" role="img" aria-label="Splitr showing the Goa Trip group: a balance card saying you are owed 2,350 rupees with a Settle up button, and expenses grouped under Today and Yesterday">
         <div class="phone-screen" aria-hidden="true">
           <div class="phone-notch"></div>
           <p class="ph-title">Goa Trip</p>
-          <p class="ph-sub">4 people · INR · code K7Q2MP</p>
+          <p class="ph-sub">4 people · INR</p>
           <div class="ph-card ph-balance">
-            <small>You are owed</small>
-            <strong data-amount="balance">₹2,350.00</strong>
+            <div class="ph-balance-top">
+              <div><small>You are owed</small><strong data-amount="balance">₹2,350.00</strong></div>
+              <span class="ph-settle">Settle up</span>
+            </div>
+            <p class="ph-balance-sub">Spent ₹15,800 · your share ₹3,950</p>
           </div>
-          <p class="ph-label">Settle up</p>
+          <p class="ph-label">Today</p>
           <div class="ph-card">
-            <div class="ph-plan"><b>Priya</b><span class="arrow">→</span>You<span class="ph-amt" data-amount="priya">₹1,600</span></div>
-            <div class="ph-plan"><b>Rahul</b><span class="arrow">→</span>You<span class="ph-amt" data-amount="rahul">₹750</span></div>
+            <div class="ph-row ph-new" data-new-row><span class="ph-icon">⛽</span><div><b>Fuel</b><span>Rahul paid</span></div><span class="ph-impact borrowed">you borrowed<br><b>₹200</b></span></div>
+            <div class="ph-row"><span class="ph-icon">🍽️</span><div><b>Beach dinner</b><span>You paid</span></div><span class="ph-impact lent">you lent<br><b>₹3,600</b></span></div>
+            <div class="ph-row"><span class="ph-icon">🛵</span><div><b>Scooter rental</b><span>Rahul paid</span></div><span class="ph-impact borrowed">you borrowed<br><b>₹500</b></span></div>
           </div>
-          <p class="ph-label">Recent</p>
+          <p class="ph-label">Yesterday</p>
           <div class="ph-card">
-            <div class="ph-row"><span class="ph-icon">🍽️</span><div><b>Beach dinner</b><span>You paid · split 4 ways</span></div><span class="ph-amt">₹4,800</span></div>
-            <div class="ph-row"><span class="ph-icon">🛵</span><div><b>Scooter rental</b><span>Rahul paid · split 4 ways</span></div><span class="ph-amt">₹2,000</span></div>
-            <div class="ph-row"><span class="ph-icon">🏠</span><div><b>Villa, 2 nights</b><span>You paid · exact amounts</span></div><span class="ph-amt">₹9,000</span></div>
+            <div class="ph-row"><span class="ph-icon">🏠</span><div><b>Villa, 2 nights</b><span>You paid</span></div><span class="ph-impact lent">you lent<br><b>₹6,750</b></span></div>
           </div>
         </div>
       </div>
@@ -107,7 +134,7 @@
       <div class="section-head center">
         <span class="eyebrow">Features</span>
         <h2>Everything a group needs to stay square</h2>
-        <p class="lead">No spreadsheets, no awkward maths at the end of the trip.</p>
+        <p class="lead">No spreadsheets, no awkward maths at the end of the trip. Quick to scan, even with dozens of groups and hundreds of expenses.</p>
       </div>
       <div class="bento">
         <article class="bento-card wide">
@@ -122,7 +149,7 @@
           </div>
           <div class="bento-body">
             <h3>Exact to the cent</h3>
-            <p>Split equally or by exact amounts. Leftover cents are shared out fairly, so the shares always add up to the total.</p>
+            <p>Leftover cents are shared out fairly, so the shares always add up to the total, in any currency and any split.</p>
           </div>
         </article>
         <article class="bento-card">
@@ -131,7 +158,7 @@
           </div>
           <div class="bento-body">
             <h3>Groups in seconds</h3>
-            <p>Invite with a link or a 6-character code. Friends without the app join by name and claim their spot later.</p>
+            <p>Invite with a link or a 6-character code. Friends without the app are added by name; when they join, they tap "that's me" to claim their spot and every balance carries over.</p>
           </div>
         </article>
         <article class="bento-card">
@@ -140,7 +167,7 @@
           </div>
           <div class="bento-body">
             <h3>Your currency</h3>
-            <p>Each group has its own currency, shown in your phone's local number and date format.</p>
+            <p>Each group has its own currency (24 to pick from), shown in your phone's local number and date format.</p>
           </div>
         </article>
         <article class="bento-card wide">
@@ -180,6 +207,73 @@
             <p>Add expenses on a plane or a mountain. They sync to the group the moment you're back online.</p>
           </div>
         </article>
+        <article class="bento-card wide">
+          <div class="bento-visual" aria-hidden="true">
+            <div class="vis-col" style="width:min(100%,290px)">
+              <div class="mini search">🔍 Search groups or people</div>
+              <div class="mini row"><span><span class="pin">📌</span> <b>Goa Trip</b></span><span class="badge">3</span></div>
+              <div class="mini row"><span><b>Flat 4B</b></span><span class="badge">1</span></div>
+            </div>
+          </div>
+          <div class="bento-body">
+            <h3>A home screen that keeps up</h3>
+            <p>Search your groups or the people in them. Pin the ones that matter, and the groups you open most rise to the top by themselves. A WhatsApp-style badge counts what's new since you last looked.</p>
+          </div>
+        </article>
+        <article class="bento-card">
+          <div class="bento-visual" aria-hidden="true">
+            <div class="vis-col" style="width:min(100%,230px)">
+              <div class="mini row"><span>You are owed <b>₹2,350</b></span><span class="btn-chip">Settle up</span></div>
+              <div class="mini row"><span>Today</span><span class="muted">Fuel · you borrowed <b>₹200</b></span></div>
+            </div>
+          </div>
+          <div class="bento-body">
+            <h3>A group screen built for long lists</h3>
+            <p>Your balance up top with a Settle up button. Expenses by day or month, searchable, and new ones slide in as they arrive.</p>
+          </div>
+        </article>
+        <article class="bento-card wide">
+          <div class="bento-visual" aria-hidden="true">
+            <div class="flow">
+              <span class="pill gray">Share from a UPI app</span><span class="split-arrow">→</span>
+              <div class="mini">Sample Cafe <b>₹450</b><br><small class="muted">Review, pick a group, save</small></div>
+            </div>
+          </div>
+          <div class="bento-body">
+            <h3>Share a UPI receipt, get an expense</h3>
+            <p>On Android, tap Share on a payment receipt in PhonePe, Paytm, BHIM, super.money or Google Pay and choose Splitr. The receipt is read on your phone (nothing is uploaded) and fills in the amount, payee and date. You review it and save. Nothing is added on its own, and sharing the same receipt twice into a group gets a warning.</p>
+          </div>
+        </article>
+        <article class="bento-card">
+          <div class="bento-visual" aria-hidden="true">
+            <div class="vis-col" style="width:min(100%,230px)">
+              <div class="mini row"><span>Priya → You <b>₹500</b></span><span class="btn-chip">Pay</span></div>
+              <div class="mini row"><span class="pill amber">Pending</span><span class="muted">they confirm</span></div>
+            </div>
+          </div>
+          <div class="bento-body">
+            <h3>Pay &amp; split</h3>
+            <p>In Settle up, the Pay button opens your UPI app with the amount filled in. Splitr can't see the result, so the person you paid confirms it.</p>
+          </div>
+        </article>
+        <article class="bento-card wide">
+          <div class="bento-visual" aria-hidden="true">
+            <div class="chips"><span class="on">Equally</span><span>Exact amounts</span><span>Percentages</span><span>Shares</span><span>Itemised bill</span></div>
+          </div>
+          <div class="bento-body">
+            <h3>Split it your way, and fix it later</h3>
+            <p>Equally, by exact amounts, by percentage, by shares, or item by item with tax, service, tip, fees and discounts. Made a mistake? Whoever added the expense, or an admin, can edit it, and it reopens the way it was split.</p>
+          </div>
+        </article>
+        <article class="bento-card">
+          <div class="bento-visual" aria-hidden="true">
+            <div class="avatars"><span class="a1">P</span><span class="a2">R</span><span class="photo"></span></div>
+          </div>
+          <div class="bento-body">
+            <h3>Your face on your account</h3>
+            <p>Your Google profile picture shows by default, small. Or pick your own: it's shrunk on your phone and kept in your own profile.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -198,7 +292,7 @@
         </div>
         <div class="step">
           <h3>Add expenses</h3>
-          <p>Who paid, how much, and who it's for. Edits are stamped with who changed what, and deletes come with a 5-second Undo.</p>
+          <p>Who paid, how much, and who it's for. Edits are stamped with who changed what. Admins can delete, with a 5-second Undo.</p>
         </div>
         <div class="step">
           <h3>Settle up</h3>
@@ -268,7 +362,7 @@
           <li><span>Tap the <b>Share</b> button (the square with an arrow pointing up).</span></li>
           <li><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</span></li>
         </ol>
-        <p class="note">On iOS 16.4 and later you can also add it from Chrome or Edge using the same Share menu.</p>
+        <p class="note">On iOS 16.4 and later you can also add it from Chrome or Edge using the same Share menu. Sharing UPI receipts to Splitr is Android-only for now.</p>
       </div>
       <div class="tab-panel" role="tabpanel" id="panel-android" aria-labelledby="tab-android" hidden>
         <ol class="install-steps">
@@ -276,6 +370,7 @@
           <li><span>Tap <b>Install</b> when the banner appears, or open the <b>⋮</b> menu and choose <b>Install app</b> / <b>Add to Home screen</b>.</span></li>
           <li><span>Find Splitr in your app drawer and open it like any other app.</span></li>
         </ol>
+        <p class="note">Once installed, Splitr appears in the Share sheet of your UPI apps, and long-pressing its icon offers <b>Add expense</b>.</p>
       </div>
       <div class="tab-panel" role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop" hidden>
         <ol class="install-steps">
@@ -299,7 +394,7 @@
         <article class="card">
           <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
           <h3>Private by design</h3>
-          <p>Only members of a group can see its expenses. Server-side security rules enforce it, not just the app. No ads, no trackers, no analytics.</p>
+          <p>Only members of a group can see its expenses. Server-side security rules enforce it, not just the app. Shared receipts are read on your phone, never uploaded. No ads, no trackers, no analytics.</p>
         </article>
         <article class="card">
           <div class="icon-badge green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
@@ -337,7 +432,15 @@
         </details>
         <details>
           <summary>Does Splitr move money?</summary>
-          <div><p>No. Pay each other however you like (UPI, bank transfer, cash) and record the payment in Splitr. Splitr never sees card or bank details.</p></div>
+          <div><p>No. Pay each other however you like (UPI, bank transfer, cash) and record the payment in Splitr. On Android, the <b>Pay</b> button in Settle up can open your UPI app with the amount filled in, but the payment happens in that app. Splitr never sees card or bank details, and the person you paid confirms they got it.</p></div>
+        </details>
+        <details>
+          <summary>How does sharing a UPI receipt work?</summary>
+          <div><p>Install Splitr from Chrome on Android. Then in PhonePe, Paytm, BHIM, super.money or Google Pay, open a payment receipt, tap <b>Share</b> and choose <b>Splitr</b>. The receipt is read on your phone with on-device text recognition: the image is not uploaded and is deleted as soon as it has been read. Splitr fills in the amount, payee and date, and you check them and choose the group before anything is saved. If it isn't sure about a field it leaves it empty. It only sees a receipt when you share it.</p></div>
+        </details>
+        <details>
+          <summary>Does sharing a receipt work on iPhone?</summary>
+          <div><p>Not yet. Safari doesn't let web apps appear in the share sheet, so on iPhone you add expenses by hand. Everything else works the same.</p></div>
         </details>
         <details>
           <summary>What happens if I lose signal?</summary>
@@ -392,6 +495,7 @@
         <h4>Help</h4>
         <ul>
           <li><a href="support.html">Support</a></li>
+          <li><a href="mailto:splitr.support1@gmail.com">Email support</a></li>
           <li><a data-link="bug" href="https://github.com/anpixelartist/Splitr/issues/new">Report a bug</a></li>
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="support.html#security">Security</a></li>

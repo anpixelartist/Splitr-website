@@ -579,3 +579,118 @@ td code { white-space: nowrap; }
   .ambient::before, .ambient::after { animation: none; }
   .scroll-text .sw { opacity: 1; }
 }
+
+/* ── Splitr coin loader: ported from the app (LoadingScreen, spinMotion,
+      .split-loader). White in light, black in dark, like the rest of the site.
+      Shown only when JS added html.js, and never for long. ─────────────── */
+.split-loader {
+  --lg-200: 229 229 234; --lg-500: 110 110 115; --lg-900: 29 29 31;
+  position: relative; width: 6rem; height: 6rem; display: grid; place-items: center;
+}
+.split-loader > * { grid-area: 1 / 1; }
+.split-loader__glow {
+  width: 5rem; height: 5rem; border-radius: 9999px; filter: blur(6px); opacity: .4; will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgb(10 132 255 / .5), rgb(10 132 255 / 0));
+  transition: background .4s ease;
+}
+.split-loader__coin {
+  position: relative; width: 3.5rem; height: 3.5rem; display: grid;
+  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; will-change: transform;
+}
+.split-loader__slice { will-change: transform; box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.split-loader__slice--tl { border-top-left-radius: 100%;     background: linear-gradient(135deg, #5AA9FF, #2E8BFF); }
+.split-loader__slice--tr { border-top-right-radius: 100%;    background: linear-gradient(225deg, #0A84FF, #0071E3); }
+.split-loader__slice--br { border-bottom-right-radius: 100%; background: linear-gradient(315deg, #34C759, #30B0C7); }
+.split-loader__slice--bl { border-bottom-left-radius: 100%;  background: linear-gradient(45deg, #2E8BFF, #5E5CE6); }
+.split-loader__done {
+  width: 3.5rem; height: 3.5rem; border-radius: 9999px; background: linear-gradient(160deg, #3DDC6A, #28A745);
+  display: grid; place-items: center; opacity: 0; transform: scale(.6); pointer-events: none;
+}
+.split-loader__done svg { width: 1.9rem; height: 1.9rem; }
+.split-loader__done path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; }
+.split-loader--done .split-loader__done { animation: split-done-pop .3s cubic-bezier(.34, 1.56, .64, 1) .04s forwards; }
+.split-loader--done .split-loader__done path { animation: split-done-draw .22s ease-out .14s forwards; }
+.split-loader--done .split-loader__glow { background: radial-gradient(closest-side, rgb(52 199 89 / .5), rgb(52 199 89 / 0)); }
+@keyframes split-done-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes split-done-draw { to { stroke-dashoffset: 0; } }
+
+.split-shimmer {
+  background: linear-gradient(90deg, rgb(var(--lg-500)) 0%, rgb(var(--lg-500)) 35%, rgb(var(--lg-900)) 50%, rgb(var(--lg-500)) 65%, rgb(var(--lg-500)) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: split-shimmer 2.4s linear infinite;
+}
+@keyframes split-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+.page-loader { display: none; }
+.js .page-loader {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff; --lg-200: 229 229 234;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .22s ease-out, visibility 0s .22s;
+}
+.js.loading .page-loader { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+.page-loader__label { margin: 2.25rem 0 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+.page-loader .split-loader--done ~ .page-loader__label { animation: none; color: rgb(var(--lg-900)); background: none; }
+@media (prefers-color-scheme: dark) {
+  .split-loader { --lg-200: 44 44 46; --lg-500: 161 161 166; --lg-900: 245 245 247; }
+  .js .page-loader { background: #000; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The coin stays whole and still; the check still appears, without movement */
+  .split-shimmer { animation: none; color: rgb(var(--lg-500)); background: none; -webkit-text-fill-color: currentColor; }
+  .split-loader--done .split-loader__done { animation: none; opacity: 1; transform: none; }
+  .split-loader--done .split-loader__done path { animation: none; stroke-dashoffset: 0; }
+  .coin-deco, .coin-deco * { animation: none !important; }
+}
+
+/* A small decorative coin by the hero phone: it turns slowly and its slices
+   drift apart and back, the way the loader coin does under load. */
+.coin-deco {
+  position: absolute; top: -18px; right: -6px; z-index: 2; width: 3.1rem; height: 3.1rem;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  pointer-events: none; filter: drop-shadow(0 8px 14px rgb(37 99 235 / .3));
+  animation: coin-turn 16s linear infinite;
+}
+.coin-deco .split-loader__slice { animation: coin-fling 5s ease-in-out infinite; }
+.coin-deco .split-loader__slice--tl { --dx: -1; --dy: -1; }
+.coin-deco .split-loader__slice--tr { --dx: 1; --dy: -1; }
+.coin-deco .split-loader__slice--bl { --dx: -1; --dy: 1; }
+.coin-deco .split-loader__slice--br { --dx: 1; --dy: 1; }
+@keyframes coin-turn { to { transform: rotate(360deg); } }
+@keyframes coin-fling {
+  0%, 55%, 100% { transform: translate(0, 0); }
+  75% { transform: translate(calc(var(--dx) * 4px), calc(var(--dy) * 4px)); }
+}
+@media (max-width: 640px) { .coin-deco { right: 6px; top: -14px; width: 2.6rem; height: 2.6rem; } }
+
+/* Group-screen mockup: balance hero, impact labels, a row that slides in */
+.ph-balance-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ph-settle { flex: none; background: #fff; color: #16a34a; font-size: .72rem; font-weight: 700; padding: 6px 11px; border-radius: 999px; }
+.ph-balance-sub { margin: 10px 0 0; font-size: .68rem; opacity: .9; }
+.ph-row .ph-impact { flex: none; text-align: right; font-size: .62rem; line-height: 1.25; }
+.ph-impact b { display: inline; font-size: .8rem; font-weight: 650; }
+.ph-impact.lent, .ph-impact.lent b { color: var(--green); }
+.ph-impact.borrowed, .ph-impact.borrowed b { color: var(--red); }
+.ph-new { display: flex; max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 8px;
+  transition: max-height .5s cubic-bezier(.32, .72, 0, 1), opacity .4s, padding .5s, background 1.6s ease .6s; }
+.ph-new.in { max-height: 52px; opacity: 1; padding-top: 8px; padding-bottom: 8px; background: transparent; }
+.ph-new:not(.in) + .ph-row { border-top: 0; }
+
+/* New feature cards */
+.badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .7rem; font-weight: 700; }
+.vis-col { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 0; }
+.mini.row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.mini.search { color: var(--muted); }
+.mini .pin { font-size: .75rem; }
+.btn-chip { background: var(--green); color: #fff; font-weight: 700; font-size: .72rem; padding: 4px 10px; border-radius: 999px; }
+.avatars { display: flex; align-items: center; }
+.avatars span { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; border: 3px solid var(--surface-2); margin-left: -8px; }
+.avatars span:first-child { margin-left: 0; }
+.avatars .a1 { background: linear-gradient(135deg, #5AA9FF, #2E8BFF); }
+.avatars .a2 { background: linear-gradient(135deg, #34C759, #30B0C7); }
+.avatars .a3 { background: linear-gradient(135deg, #2E8BFF, #5E5CE6); }
+.avatars .photo { background: radial-gradient(circle at 50% 38%, #f5d0a9 0 22%, transparent 23%), radial-gradient(ellipse at 50% 105%, #7c8cff 0 46%, transparent 47%), #c7d2fe; }
+.flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 640px) { .bento-visual.tall { height: auto; min-height: 132px; } }
+.stat-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
