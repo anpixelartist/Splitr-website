@@ -12,8 +12,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    /* Brief page loader: only with JS on, once per visit, never more than 1.2s */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try { if (sessionStorage.getItem('splitr_loaded')) return; sessionStorage.setItem('splitr_loaded', '1'); } catch (e) {}
+      d.classList.add('loading');
+      setTimeout(function () { d.classList.remove('loading'); }, 1200);
+    })();
+  </script>
 </head>
 <body>
+<div class="page-loader" role="status" aria-label="Loading Splitr">
+  <div class="split-loader" aria-hidden="true">
+    <span class="split-loader__glow"></span>
+    <span class="split-loader__coin" data-coin>
+      <span class="split-loader__slice split-loader__slice--tl"></span>
+      <span class="split-loader__slice split-loader__slice--tr"></span>
+      <span class="split-loader__slice split-loader__slice--bl"></span>
+      <span class="split-loader__slice split-loader__slice--br"></span>
+    </span>
+    <span class="split-loader__done"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>
+  </div>
+  <p class="split-shimmer page-loader__label">Loading</p>
+</div>
+
 
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
@@ -144,7 +168,7 @@
           </tbody>
         </table>
       </div>
-      <p>There's deliberately no tool to delete or edit groups or expenses, cancel payments, or join a group. Those stay in the app, where deletes come with an Undo.</p>
+      <p>Each write is saved once: if an assistant retries or sends the same call twice, the repeat lands on the same record instead of creating a duplicate. There's deliberately no tool to delete or edit groups or expenses, cancel payments, or join a group. Those stay in the app, where deletes come with an Undo.</p>
 
       <h2 id="examples">Example prompts</h2>
       <ul class="prompt-list">
@@ -242,6 +266,7 @@
         <h4>Help</h4>
         <ul>
           <li><a href="support.html">Support</a></li>
+          <li><a href="mailto:splitr.support1@gmail.com">Email support</a></li>
           <li><a data-link="bug" href="https://github.com/anpixelartist/Splitr/issues/new">Report a bug</a></li>
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="support.html#security">Security</a></li>
