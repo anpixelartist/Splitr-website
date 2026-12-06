@@ -165,6 +165,19 @@ if (toggle && links) {
   });
 }
 
+// ── Android: the hero's install button downloads the app directly ───────────
+const APK = '/download/splitr.apk';
+const isAndroid = /Android/.test(navigator.userAgent);
+if (isAndroid) {
+  const btn = document.querySelector('[data-install]');
+  if (btn) {
+    btn.href = APK;
+    btn.setAttribute('download', 'Splitr-1.0.apk');
+    const label = btn.querySelector('[data-install-label]');
+    if (label) label.textContent = 'Download for Android';
+  }
+}
+
 // ── Tabs (install instructions); preselect the visitor's platform ────────────
 function detectPlatform() {
   const ua = navigator.userAgent;
@@ -474,7 +487,9 @@ const heroButtons = document.querySelector('.hero .btn-row');
 if (heroButtons && 'IntersectionObserver' in window) {
   const bar = document.createElement('div');
   bar.className = 'mobile-cta';
-  bar.innerHTML = `<a class="btn btn-secondary" href="#install">Install</a><a class="btn btn-primary" href="${LINKS.app}">Open Splitr</a>`;
+  bar.innerHTML = isAndroid
+    ? `<a class="btn btn-secondary" href="${APK}" download="Splitr-1.0.apk">Get the app</a><a class="btn btn-primary" href="${LINKS.app}">Open Splitr</a>`
+    : `<a class="btn btn-secondary" href="#install">Install</a><a class="btn btn-primary" href="${LINKS.app}">Open Splitr</a>`;
   bar.inert = true;
   document.body.appendChild(bar);
   document.body.classList.add('has-mobile-cta');
