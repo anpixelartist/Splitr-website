@@ -48,7 +48,7 @@ Live on Cloudflare (Workers static assets, free plan): https://www.splitr.worker
 `wrangler.jsonc` serves `dist/` with clean URLs and `404.html`; `_headers` caches `/assets` for a day. To redeploy:
 
 ```bash
-rm -rf dist && mkdir dist && cp -r *.html assets _headers dist/
+rm -rf dist && mkdir dist && cp -r *.html assets download _headers dist/
 npx wrangler@4 deploy
 ```
 
