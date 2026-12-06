@@ -8,6 +8,7 @@ const SPLITR = {
   repoUrl: 'https://github.com/anpixelartist/Splitr',
   mcpUrl: 'https://splitr-mcp.splitr.workers.dev/mcp',
   connectorLive: true,
+  statsUrl: 'https://splitr-stats.splitr.workers.dev/e',
 };
 
 const issues = `${SPLITR.repoUrl}/issues/new`;
@@ -500,3 +501,14 @@ if (heroButtons && 'IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; update(); }).observe(heroButtons);
   if (cta) new IntersectionObserver(([e]) => { atCta = e.isIntersecting; update(); }).observe(cta);
 }
+
+// ── Visit counts (Splitr Stats) ─────────────────────────────────────────────
+const sendStat = (e, p = location.pathname) => {
+  if (!/^https:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
+  try { navigator.sendBeacon?.(SPLITR.statsUrl, JSON.stringify({ s: 'web', e, p, r: e === 'view' ? document.referrer : '' })); } catch { /* ignore */ }
+};
+sendStat('view');
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href$=".apk"]');
+  if (a) sendStat('download', new URL(a.href, location.href).pathname);
+});
