@@ -713,3 +713,7 @@ td code { white-space: nowrap; }
 .receipt-video video { width: min(100%, 420px); aspect-ratio: 9 / 16; border-radius: 32px; box-shadow: 0 40px 90px -40px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .06); background: #f2f2f7; }
 @media (prefers-color-scheme: dark) { .receipt-video video { background: #05070b; box-shadow: 0 40px 90px -40px rgb(0 0 0 / .8), 0 0 0 1px rgb(255 255 255 / .08); } }
 @media (max-width: 900px) { .receipt-video { order: -1; } .receipt-video video { width: min(100%, 340px); } }
+.meet-video { margin: 48px auto 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.meet-video video { width: min(100%, 380px); aspect-ratio: 9 / 16; border-radius: 32px; box-shadow: 0 40px 90px -40px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .06); background: #f2f2f7; }
+.meet-video figcaption { color: var(--muted, #6e6e73); font-size: .95rem; }
+@media (prefers-color-scheme: dark) { .meet-video video { background: #05070b; box-shadow: 0 40px 90px -40px rgb(0 0 0 / .8), 0 0 0 1px rgb(255 255 255 / .08); } }
