@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=3">
+  <link rel="stylesheet" href="assets/css/site.css?v=4">
   <script>
     /* Brief page loader: only with JS on, once per visit, never more than 1.2s */
     (function () {
@@ -79,6 +79,7 @@
             <span data-install-label>Install the app</span>
           </a>
         </div>
+        <a class="new-pill" href="#receipts"><span class="pill green">New</span> Paid with UPI? Share the receipt to Splitr <span aria-hidden="true">→</span></a>
         <div class="trust">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free, no ads</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>iPhone, Android &amp; desktop</span>
@@ -276,6 +277,33 @@
             <p>Your Google profile picture shows by default, small. Or pick your own: it's shrunk on your phone and kept in your own profile.</p>
           </div>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPI receipts -->
+  <section id="receipts" class="ambient">
+    <div class="container split receipts">
+      <div>
+        <span class="eyebrow">New on Android</span>
+        <h2>Paid with UPI? Share the receipt. Splitr does the rest.</h2>
+        <p class="lead">No more typing amounts after every chai and cab. Share the payment receipt from any UPI app and Splitr fills in the expense: amount, payee and date, ready for the group.</p>
+        <ol class="receipt-steps">
+          <li><span><b>Tap Share</b> on the payment receipt in your UPI app.</span></li>
+          <li><span><b>Choose Splitr.</b> It reads the receipt on your phone.</span></li>
+          <li><span><b>Pick the group, check, save.</b> Everyone's share is worked out.</span></li>
+        </ol>
+        <p class="note receipt-private"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Read on your phone, never uploaded. Sharing the same receipt twice gets a warning.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#install">Get the Android app</a>
+          <a class="btn btn-secondary" data-link="app" href="https://splitr-bills.web.app">Open Splitr</a>
+        </div>
+      </div>
+      <div class="receipt-video">
+        <video autoplay muted loop playsinline preload="metadata" poster="assets/video/share-receipt-light.jpg" aria-label="A 25-second demo: a UPI receipt shared to Splitr becomes an expense in a group">
+          <source src="assets/video/share-receipt-dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
+          <source src="assets/video/share-receipt-light.mp4" type="video/mp4">
+        </video>
       </div>
     </div>
   </section>
@@ -523,6 +551,6 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=4"></script>
+<script src="assets/js/site.js?v=5"></script>
 </body>
 </html>
