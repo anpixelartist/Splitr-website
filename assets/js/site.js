@@ -173,7 +173,7 @@ if (isAndroid) {
   const btn = document.querySelector('[data-install]');
   if (btn) {
     btn.href = APK;
-    btn.setAttribute('download', 'Splitr-1.0.apk');
+    btn.setAttribute('download', 'Splitr-1.0.1.apk');
     const label = btn.querySelector('[data-install-label]');
     if (label) label.textContent = 'Download for Android';
   }
@@ -489,7 +489,7 @@ if (heroButtons && 'IntersectionObserver' in window) {
   const bar = document.createElement('div');
   bar.className = 'mobile-cta';
   bar.innerHTML = isAndroid
-    ? `<a class="btn btn-secondary" href="${APK}" download="Splitr-1.0.apk">Get the app</a><a class="btn btn-primary" href="${LINKS.app}">Open Splitr</a>`
+    ? `<a class="btn btn-secondary" href="${APK}" download="Splitr-1.0.1.apk">Get the app</a><a class="btn btn-primary" href="${LINKS.app}">Open Splitr</a>`
     : `<a class="btn btn-secondary" href="#install">Install</a><a class="btn btn-primary" href="${LINKS.app}">Open Splitr</a>`;
   bar.inert = true;
   document.body.appendChild(bar);
