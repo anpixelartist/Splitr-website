@@ -516,7 +516,7 @@ document.addEventListener('click', (ev) => {
 // UPI receipts demo: the dark poster in dark mode, and no autoplay for people
 // who asked for less motion (they get the controls instead)
 for (const video of document.querySelectorAll('.receipt-video video')) {
-  if (matchMedia('(prefers-color-scheme: dark)').matches) video.poster = 'assets/video/share-receipt-dark.jpg';
+  if (matchMedia('(prefers-color-scheme: dark)').matches) video.poster = 'assets/video/share-receipt-dark.jpg?v=2';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     video.removeAttribute('autoplay');
     video.pause();
