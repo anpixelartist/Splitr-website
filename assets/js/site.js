@@ -11,14 +11,14 @@ const SPLITR = {
   statsUrl: 'https://splitr-stats.splitr.workers.dev/e',
 };
 
-const issues = `${SPLITR.repoUrl}/issues/new`;
+const mail = (subject) => `mailto:splitr.support1@gmail.com?subject=${encodeURIComponent(subject)}`;
 const LINKS = {
   app: SPLITR.appUrl,
   repo: SPLITR.repoUrl,
-  bug: `${issues}?labels=bug&title=${encodeURIComponent('Bug: ')}`,
-  feature: `${issues}?labels=enhancement&title=${encodeURIComponent('Idea: ')}`,
-  question: `${issues}?labels=question&title=${encodeURIComponent('Question: ')}`,
-  security: `${SPLITR.repoUrl}/security/advisories/new`,
+  bug: mail('Bug'),
+  feature: mail('Idea'),
+  question: mail('Question'),
+  security: mail('Security'),
   deployment: `${SPLITR.repoUrl}/blob/main/DEPLOYMENT.md`,
   rules: `${SPLITR.repoUrl}/blob/main/firestore.rules`,
   license: `${SPLITR.repoUrl}/blob/main/LICENSE`,
